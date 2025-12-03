@@ -1,0 +1,116 @@
+<!--
+ * @Author: “chenjinwei” “507725948@qq.com”
+ * @Date: 2025-11-24 14:57:20
+ * @LastEditors: “chenjinwei” “507725948@qq.com”
+ * @LastEditTime: 2025-12-03 10:17:16
+ * @FilePath: \webgl-base\webgRectangle\index.html
+ * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGL旋转变换</title>
+</head>
+
+<body>
+    <canvas id="webgl" width="500" height="500" style="background-color: blue"></canvas>
+</body>
+
+<!-- 顶点着色器源码 -->
+<script id="vertexShader" type="x-shader/x-vertex">
+        //attribute声明vec4类型变量apos
+        attribute vec4 apos;
+        void main() {
+            //设置几何体轴旋转角度为30度，并把角度值转化为弧度值
+            float radian = radians(30.0);
+            //求解旋转角度余弦值
+            float cos = cos(radian);
+            //求解旋转角度正弦值
+            float sin = sin(radian);
+            // x轴旋转
+            mat4 m4 = mat4(1,0,0,0,  0,cos,sin,0,  0,-sin,cos,0,  0,0,0,1);
+            //y轴旋转
+            //mat4 m4 = mat4(cos,0,-sin,0,  0,1,0,0,  sin,0,cos,0,  0,0,0,1);
+            //z轴旋转
+            //mat4 m4 = mat4(cos,sin,0,0,  -sin,cos,0,0,  0,0,1,0,  0,0,0,1);
+          //顶点位置，位于坐标原点
+          gl_Position =apos * m4;
+        }
+</script>
+<!-- 片元着色器源码 -->
+<script id="fragmentShader" type="x-shader/x-fragment">
+        void main() {
+          gl_FragColor = vec4(1.0,0.0,0.0,1.0);
+        }
+</script>
+
+<script>
+    var canvas = document.getElementById("webgl");
+    var gl = canvas.getContext("webgl");
+    //顶点着色器源码
+    var vertexShaderSource =
+        document.getElementById("vertexShader").innerText;
+    //片元着色器源码
+    var fragShaderSource =
+        document.getElementById("fragmentShader").innerText;
+    var program = initShader(gl, vertexShaderSource, fragShaderSource);
+    //获取顶点着色器的位置变量apos，即aposLocation指向apos变量。
+    var aposLocation = gl.getAttribLocation(program, 'apos');
+    // 逆时针 前面 逆时针后边
+    var data = new Float32Array([
+        0.5, 0.5, 0.5,//顶点0
+        -0.5, 0.5, 0.5,//顶点1
+        -0.5, -0.5, 0.5,//顶点2
+        0.5, -0.5, 0.5,//顶点3
+        0.5, 0.5, -0.5,//顶点4
+        -0.5, 0.5, -0.5,//顶点5
+        -0.5, -0.5, -0.5,//顶点6
+        0.5, -0.5, -0.5,//顶点7
+    ]);
+    //创建缓冲区对象
+    var buffer = gl.createBuffer();
+    //绑定缓冲区对象,激活buffer
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    //顶点数组data数据传入缓冲区
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    //缓冲区中的数据按照一定的规律传递给位置变量apos
+    gl.vertexAttribPointer(aposLocation, 3, gl.FLOAT, false, 0, 0);
+    //允许数据传递
+    gl.enableVertexAttribArray(aposLocation);
+    //LINE_LOOP模式绘制前四个点
+    // gl.drawArrays(gl.LINE_LOOP, 0, 4);
+    //LINE_LOOP模式从第五个点开始绘制四个点
+    // gl.drawArrays(gl.LINE_LOOP, 4, 4);
+    //LINES模式绘制后8个点
+    gl.drawArrays(gl.LINES, 8, 8);
+    //声明初始化着色器函数
+    function initShader(gl, vertexShaderSource, fragmentShaderSource) {
+        //创建顶点着色器对象
+        var vertexShader = gl.createShader(gl.VERTEX_SHADER);
+        //创建片元着色器对象
+        var fragmentShader = gl.createShader(gl.FRAGMENT_SHADER);
+        //引入顶点、片元着色器源代码
+        gl.shaderSource(vertexShader, vertexShaderSource);
+        gl.shaderSource(fragmentShader, fragmentShaderSource);
+        //编译顶点、片元着色器
+        gl.compileShader(vertexShader);
+        gl.compileShader(fragmentShader);
+
+        //创建程序对象program
+        var program = gl.createProgram();
+        //附着顶点着色器和片元着色器到program
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        //链接program
+        gl.linkProgram(program);
+        //使用program
+        gl.useProgram(program);
+        //返回程序program对象
+        return program;
+    }
+</script>
+
+</html>
